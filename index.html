@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sign In / Sign Up - Sliding Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#f2efe8;
+    --ink:#191712;
+    --ink-soft:#6e6a5e;
+    --card:#fffefb;
+    --line:#e5e1d6;
+    --accent:#2e6b4f;
+    --accent-deep:#245a42;
+    --danger:#c94f3d;
+    --warn:#d9832e;
+    --panel-text:#f4f1e9;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  body{
+    font-family:"Inter",sans-serif;
+    color:var(--ink);
+    min-height:100svh;
+    display:flex; align-items:center; justify-content:center;
+    padding:24px;
+    background-color:var(--paper);
+    background-image:radial-gradient(rgba(25,23,18,.065) 1px, transparent 1.4px);
+    background-size:22px 22px;
+  }
+
+  /* ---------- Shell ---------- */
+  .shell{
+    position:relative;
+    width:min(940px,100%);
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:20px;
+    box-shadow:0 24px 60px rgba(25,23,18,.10);
+    overflow:hidden;
+    animation:pop .7s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes pop{
+    from{ opacity:0; transform:translateY(26px) scale(.98); }
+    to  { opacity:1; transform:none; }
+  }
+
+  .stage{ display:grid; grid-template-columns:1fr 1fr; }
+
+  /* ---------- Form sections ---------- */
+  .form-section{
+    padding:48px 52px;
+    display:flex; flex-direction:column; justify-content:center;
+    transition:opacity .4s ease, transform .55s cubic-bezier(.77,0,.18,1);
+  }
+  .form-section.signin{ grid-column:1; }
+  .form-section.signup{ grid-column:2; }
+
+  .shell[data-mode="signup"] .form-section.signin{ opacity:0; transform:translateX(16%); }
+  .shell[data-mode="signin"] .form-section.signup{ opacity:0; transform:translateX(-16%); }
+
+  /* staggered reveal of the visible form */
+  .form-section > *{
+    opacity:1; transform:none;
+    transition:opacity .45s ease, transform .5s cubic-bezier(.22,1,.36,1);
+  }
+  .shell[data-mode="signup"] .form-section.signin > *,
+  .shell[data-mode="signin"] .form-section.signup > *{ opacity:0; transform:translateY(14px); transition-delay:0s; }
+
+  .shell[data-mode="signin"] .form-section.signin > :nth-child(1){ transition-delay:.08s }
+  .shell[data-mode="signin"] .form-section.signin > :nth-child(2){ transition-delay:.14s }
+  .shell[data-mode="signin"] .form-section.signin > :nth-child(3){ transition-delay:.20s }
+  .shell[data-mode="signin"] .form-section.signin > :nth-child(4){ transition-delay:.26s }
+  .shell[data-mode="signin"] .form-section.signin > :nth-child(5){ transition-delay:.32s }
+  .shell[data-mode="signup"] .form-section.signup > :nth-child(1){ transition-delay:.08s }
+  .shell[data-mode="signup"] .form-section.signup > :nth-child(2){ transition-delay:.14s }
+  .shell[data-mode="signup"] .form-section.signup > :nth-child(3){ transition-delay:.20s }
+  .shell[data-mode="signup"] .form-section.signup > :nth-child(4){ transition-delay:.26s }
+  .shell[data-mode="signup"] .form-section.signup > :nth-child(5){ transition-delay:.32s }
+
+  .kicker{
+    font-size:11px; font-weight:700; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--accent); margin-bottom:10px;
+  }
+  .form-section h2{
+    font-family:"Space Grotesk",sans-serif;
+    font-size:27px; font-weight:700; letter-spacing:-.02em;
+  }
+  .sub{ color:var(--ink-soft); font-size:14px; line-height:1.55; margin:8px 0 26px; }
+
+  /* ---------- Fields ---------- */
+  .field{ display:flex; flex-direction:column; gap:7px; margin-bottom:15px; }
+  .field label{
+    font-size:11.5px; font-weight:600; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--ink-soft);
+  }
+  .field input{
+    width:100%; font:inherit; font-size:14.5px; color:var(--ink);
+    background:#faf9f5; border:1.5px solid var(--line); border-radius:10px;
+    padding:11px 14px; outline:none;
+    transition:border-color .2s, background .2s, box-shadow .2s;
+  }
+  .field input::placeholder{ color:#b8b4a8; }
+  .field input:focus{
+    border-color:var(--ink); background:#fff;
+    box-shadow:0 0 0 3px rgba(46,107,79,.18);
+  }
+  input:-webkit-autofill{
+    -webkit-box-shadow:0 0 0 40px #faf9f5 inset;
+    -webkit-text-fill-color:var(--ink);
+  }
+  .field .err{
+    font-size:12px; color:var(--danger);
+    height:0; opacity:0; overflow:hidden; transition:.25s;
+  }
+  .field.error .err{ height:auto; opacity:1; }
+  .field.error input{ border-color:var(--danger); background:#fdf6f4; }
+  .field.error{ animation:shake .4s ease; }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    25%{ transform:translateX(-6px); } 50%{ transform:translateX(6px); } 75%{ transform:translateX(-3px); }
+  }
+
+  .pass-wrap{ position:relative; }
+  .pass-wrap input{ padding-right:44px; }
+  .eye{
+    position:absolute; right:6px; top:50%; transform:translateY(-50%);
+    width:32px; height:32px; display:grid; place-items:center;
+    background:none; border:none; border-radius:8px; cursor:pointer;
+    color:var(--ink-soft); transition:color .2s, background .2s;
+  }
+  .eye:hover{ color:var(--ink); background:#efece4; }
+  .eye.on{ color:var(--accent); }
+
+  /* strength meter (signup) */
+  .meter{ display:flex; gap:6px; align-items:center; margin-top:2px; }
+  .meter span{ flex:1; height:4px; border-radius:2px; background:#e8e4da; transition:background .25s; }
+  .meter[data-score="1"] span:nth-child(1){ background:var(--danger); }
+  .meter[data-score="2"] span:nth-child(-n+2){ background:var(--warn); }
+  .meter[data-score="3"] span{ background:var(--accent); }
+  .meter em{ font-style:normal; font-size:11.5px; color:var(--ink-soft); margin-left:4px; white-space:nowrap; }
+
+  /* ---------- Checkbox ---------- */
+  .check{ display:flex; align-items:center; gap:10px; font-size:13.5px; cursor:pointer; user-select:none; }
+  .check input{ position:absolute; opacity:0; width:0; height:0; }
+  .check .box{
+    width:18px; height:18px; flex:none; display:grid; place-items:center;
+    background:#fff; border:1.5px solid var(--line); border-radius:5px; transition:.2s;
+  }
+  .check .box svg{ width:11px; height:11px; stroke:#fff; stroke-width:3.2; fill:none; stroke-linecap:round; stroke-linejoin:round; opacity:0; transform:scale(.4); transition:.2s; }
+  .check input:checked + .box{ background:var(--ink); border-color:var(--ink); }
+  .check input:checked + .box svg{ opacity:1; transform:none; }
+  .check input:focus-visible + .box{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  .row{ display:flex; justify-content:space-between; align-items:center; margin:2px 0 22px; }
+  .link{ color:var(--ink); font-size:13.5px; font-weight:500; text-decoration:underline; text-underline-offset:3px; transition:color .2s; }
+  .link:hover{ color:var(--accent); }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    width:100%; padding:14px; border:none; border-radius:10px; cursor:pointer;
+    background:var(--ink); color:var(--panel-text);
+    font:inherit; font-size:15px; font-weight:600;
+    display:flex; align-items:center; justify-content:center; gap:9px;
+    transition:background .25s, transform .15s, box-shadow .25s;
+  }
+  .btn:hover{ background:var(--accent); box-shadow:0 8px 20px rgba(46,107,79,.28); }
+  .btn:active{ transform:scale(.98); }
+  .btn .arrow{ display:inline-flex; transition:transform .25s; }
+  .btn:hover .arrow{ transform:translateX(4px); }
+  .btn .spinner{
+    display:none; width:18px; height:18px;
+    border:2.5px solid rgba(255,255,255,.35); border-top-color:#fff;
+    border-radius:50%; animation:spin .7s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .btn.loading{ pointer-events:none; }
+  .btn.loading .idle, .btn.loading .arrow, .btn.loading .done{ display:none; }
+  .btn.loading .spinner{ display:block; }
+  .btn .done{ display:none; align-items:center; gap:8px; }
+  .btn.success{ background:var(--accent); }
+  .btn.success .idle, .btn.success .arrow{ display:none; }
+  .btn.success .done{ display:inline-flex; }
+
+  .note{ margin-top:16px; font-size:11.5px; color:var(--ink-soft); opacity:.85; }
+
+  /* ---------- Sliding overlay panel ---------- */
+  .overlay{
+    position:absolute; top:0; right:0; width:50%; height:100%;
+    background:var(--ink); color:var(--panel-text); z-index:2;
+    transition:transform .55s cubic-bezier(.77,0,.18,1);
+  }
+  .shell[data-mode="signup"] .overlay{ transform:translateX(-100%); }
+
+  .opanel{
+    position:absolute; inset:0; padding:56px 44px;
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    text-align:center; gap:13px; pointer-events:none;
+  }
+  .opanel .rule{ width:42px; height:3px; background:var(--accent); border-radius:2px; }
+  .opanel .kicker{ color:#a9d7bc; margin-bottom:2px; }
+  .opanel h2{
+    font-family:"Space Grotesk",sans-serif;
+    font-size:26px; font-weight:700; letter-spacing:-.02em; line-height:1.2;
+  }
+  .opanel p{ font-size:13.5px; line-height:1.6; color:rgba(244,241,233,.72); max-width:290px; }
+
+  .opanel > *{ opacity:0; transform:translateY(16px); transition:opacity .4s ease, transform .45s cubic-bezier(.22,1,.36,1); }
+  .shell[data-mode="signin"] .opanel.to-signup,
+  .shell[data-mode="signup"] .opanel.to-signin{ pointer-events:auto; }
+  .shell[data-mode="signin"] .opanel.to-signup > *,
+  .shell[data-mode="signup"] .opanel.to-signin > *{ opacity:1; transform:none; }
+  .shell[data-mode="signin"] .opanel.to-signup > :nth-child(1){ transition-delay:.30s }
+  .shell[data-mode="signin"] .opanel.to-signup > :nth-child(2){ transition-delay:.36s }
+  .shell[data-mode="signin"] .opanel.to-signup > :nth-child(3){ transition-delay:.42s }
+  .shell[data-mode="signin"] .opanel.to-signup > :nth-child(4){ transition-delay:.48s }
+  .shell[data-mode="signin"] .opanel.to-signup > :nth-child(5){ transition-delay:.54s }
+  .shell[data-mode="signup"] .opanel.to-signin > :nth-child(1){ transition-delay:.30s }
+  .shell[data-mode="signup"] .opanel.to-signin > :nth-child(2){ transition-delay:.36s }
+  .shell[data-mode="signup"] .opanel.to-signin > :nth-child(3){ transition-delay:.42s }
+  .shell[data-mode="signup"] .opanel.to-signin > :nth-child(4){ transition-delay:.48s }
+  .shell[data-mode="signup"] .opanel.to-signin > :nth-child(5){ transition-delay:.54s }
+
+  .ghost{
+    margin-top:10px; padding:11px 26px; cursor:pointer;
+    background:transparent; color:var(--panel-text);
+    border:1.5px solid rgba(244,241,233,.55); border-radius:999px;
+    font:inherit; font-size:14px; font-weight:600;
+    transition:background .25s, color .25s, border-color .25s;
+  }
+  .ghost:hover{ background:var(--panel-text); color:var(--ink); border-color:var(--panel-text); }
+
+  /* ---------- Mobile segmented switch ---------- */
+  .switch{ display:none; }
+
+  :where(button, a):focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  /* ---------- Mobile layout ---------- */
+  @media (max-width:880px){
+    .overlay{ display:none; }
+    .stage{ display:block; }
+    .shell{ display:flex; flex-direction:column; padding:22px 22px 26px; }
+
+    .switch{
+      display:grid; grid-template-columns:1fr 1fr; position:relative;
+      background:#ebe7dd; border-radius:999px; padding:4px;
+      width:min(320px,100%); margin:2px auto 22px; order:-1;
+    }
+    .switch .thumb{
+      position:absolute; top:4px; left:4px;
+      width:calc(50% - 4px); height:calc(100% - 8px);
+      background:#fff; border-radius:999px;
+      box-shadow:0 1px 4px rgba(25,23,18,.15);
+      transition:transform .35s cubic-bezier(.22,1,.36,1);
+    }
+    .shell[data-mode="signup"] .switch .thumb{ transform:translateX(100%); }
+    .switch .seg{
+      position:relative; z-index:1; background:none; border:none; cursor:pointer;
+      padding:10px; border-radius:999px; font:inherit; font-size:13.5px; font-weight:600;
+      color:var(--ink-soft); transition:color .25s;
+    }
+    .shell[data-mode="signin"]  .seg[data-goto="signin"],
+    .shell[data-mode="signup"] .seg[data-goto="signup"]{ color:var(--ink); }
+
+    .form-section{ position:static; padding:10px 4px 0; display:none; }
+    .shell[data-mode="signin"]  .form-section.signin,
+    .shell[data-mode="signup"] .form-section.signup{ display:flex; }
+    .form-section > *{ transition:none; }
+    .form-section > :nth-child(1){ animation:rise .5s cubic-bezier(.22,1,.36,1) .05s both; }
+    .form-section > :nth-child(2){ animation:rise .5s cubic-bezier(.22,1,.36,1) .11s both; }
+    .form-section > :nth-child(3){ animation:rise .5s cubic-bezier(.22,1,.36,1) .17s both; }
+    .form-section > :nth-child(4){ animation:rise .5s cubic-bezier(.22,1,.36,1) .23s both; }
+    .form-section > :nth-child(5){ animation:rise .5s cubic-bezier(.22,1,.36,1) .29s both; }
+  }
+  @keyframes rise{
+    from{ opacity:0; transform:translateY(14px); }
+    to  { opacity:1; transform:none; }
+  }
+
+  @media (max-width:520px){
+    .form-section{ padding:6px 2px 0; }
+    .row{ flex-direction:column; align-items:flex-start; gap:10px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<main class="shell" id="auth" data-mode="signin">
+  <div class="stage">
+
+    <!-- ============ SIGN IN ============ -->
+    <section class="form-section signin">
+      <span class="kicker">Members Area</span>
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in to continue to your dashboard.</p>
+
+      <form id="signinForm" novalidate>
+        <div class="field">
+          <label for="si-email">Email</label>
+          <input id="si-email" type="email" placeholder="you@example.com" autocomplete="email" autocapitalize="none" />
+          <span class="err">Enter a valid email address</span>
+        </div>
+
+        <div class="field">
+          <label for="si-pass">Password</label>
+          <div class="pass-wrap">
+            <input id="si-pass" type="password" placeholder="••••••••" autocomplete="current-password" />
+            <button type="button" class="eye" data-eye="si-pass" aria-label="Show password">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <span class="err">Password is required (min 6 characters)</span>
+        </div>
+
+        <div class="row">
+          <label class="check">
+            <input type="checkbox" checked />
+            <span class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5 11-11"/></svg></span>
+            Remember me
+          </label>
+          <a class="link" href="#">Forgot password?</a>
+        </div>
+
+        <button class="btn" type="submit">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="idle">Sign In</span>
+          <span class="arrow" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+          <span class="done">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5 11-11"/></svg>
+            Signed in
+          </span>
+        </button>
+      </form>
+
+      <p class="note">Demo only - nothing is actually sent.</p>
+    </section>
+
+    <!-- ============ SIGN UP ============ -->
+    <section class="form-section signup" aria-hidden="true" inert>
+      <span class="kicker">Join Us</span>
+      <h2>Create your account</h2>
+      <p class="sub">Start in less than a minute. No credit card needed.</p>
+
+      <form id="signupForm" novalidate>
+        <div class="field">
+          <label for="su-name">Full Name</label>
+          <input id="su-name" type="text" placeholder="Jane Cooper" autocomplete="name" />
+          <span class="err">Please enter your name</span>
+        </div>
+
+        <div class="field">
+          <label for="su-email">Email</label>
+          <input id="su-email" type="email" placeholder="you@example.com" autocomplete="email" autocapitalize="none" />
+          <span class="err">Enter a valid email address</span>
+        </div>
+
+        <div class="field">
+          <label for="su-pass">Password</label>
+          <div class="pass-wrap">
+            <input id="su-pass" type="password" placeholder="Min 8 characters" autocomplete="new-password" />
+            <button type="button" class="eye" data-eye="su-pass" aria-label="Show password">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="meter" id="meter" data-score="0">
+            <span></span><span></span><span></span>
+            <em id="strengthText">Use 8+ characters</em>
+          </div>
+          <span class="err">Password must be at least 8 characters</span>
+        </div>
+
+        <div class="field">
+          <label for="su-pass2">Confirm Password</label>
+          <div class="pass-wrap">
+            <input id="su-pass2" type="password" placeholder="Repeat password" autocomplete="new-password" />
+            <button type="button" class="eye" data-eye="su-pass2" aria-label="Show password">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <span class="err">Passwords do not match</span>
+        </div>
+
+        <div class="field" style="margin-bottom:20px">
+          <label class="check">
+            <input type="checkbox" id="su-terms" />
+            <span class="box"><svg viewBox="0 0 24 24"><path d="M4 12l5 5 11-11"/></svg></span>
+            <span>I agree to the <a class="link" href="#">Terms</a> &amp; <a class="link" href="#">Privacy Policy</a></span>
+          </label>
+          <span class="err">Please accept the terms to continue</span>
+        </div>
+
+        <button class="btn" type="submit">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="idle">Create Account</span>
+          <span class="arrow" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+          <span class="done">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5 11-11"/></svg>
+            Account created
+          </span>
+        </button>
+      </form>
+
+      <p class="note">Demo only - nothing is actually sent.</p>
+    </section>
+  </div>
+
+  <!-- ============ SLIDING OVERLAY (desktop) ============ -->
+  <div class="overlay">
+    <div class="opanel to-signup">
+      <span class="rule"></span>
+      <span class="kicker">Hello, friend</span>
+      <h2>Looks like you're new here</h2>
+      <p>Create an account to save your progress, sync your data and unlock everything.</p>
+      <button class="ghost" data-goto="signup">Create Account</button>
+    </div>
+    <div class="opanel to-signin">
+      <span class="rule"></span>
+      <span class="kicker">Good to see you</span>
+      <h2>Already have an account?</h2>
+      <p>Sign in and pick up right where you left off.</p>
+      <button class="ghost" data-goto="signin">Sign In</button>
+    </div>
+  </div>
+
+  <!-- ============ SEGMENTED SWITCH (mobile) ============ -->
+  <div class="switch" role="tablist" aria-label="Toggle sign in or sign up">
+    <span class="thumb"></span>
+    <button type="button" class="seg" data-goto="signin">Sign In</button>
+    <button type="button" class="seg" data-goto="signup">Sign Up</button>
+  </div>
+</main>
+
+<script>
+  const shell = document.getElementById("auth");
+
+  /* ---- Mode switching (drives all CSS animations) ---- */
+  function setMode(mode){
+    shell.dataset.mode = mode;
+    shell.querySelectorAll(".form-section").forEach(sec => {
+      const active = sec.classList.contains(mode === "signin" ? "signin" : "signup");
+      sec.inert = !active;                       // hidden form is not tabbable
+      sec.setAttribute("aria-hidden", String(!active));
+    });
+  }
+  document.querySelectorAll("[data-goto]").forEach(btn =>
+    btn.addEventListener("click", () => setMode(btn.dataset.goto))
+  );
+  setMode("signin");
+
+  /* ---- Password visibility toggles ---- */
+  document.querySelectorAll(".eye").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const inp = document.getElementById(btn.dataset.eye);
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      btn.classList.toggle("on", show);
+      btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      inp.focus();
+    });
+  });
+
+  /* ---- Password strength meter (signup) ---- */
+  const suPass = document.getElementById("su-pass");
+  const meter = document.getElementById("meter");
+  const strengthText = document.getElementById("strengthText");
+  suPass.addEventListener("input", () => {
+    const v = suPass.value;
+    let s = 0;
+    if (v.length >= 8) s++;
+    if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s++;
+    if (/\d/.test(v) || /[^A-Za-z0-9]/.test(v)) s++;
+    meter.dataset.score = s;
+    strengthText.textContent = ["Use 8+ characters", "Weak password", "Good password", "Strong password"][s];
+  });
+
+  /* ---- Validation helpers ---- */
+  const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+  function setFieldState(input, ok){
+    const f = input.closest(".field");
+    f.classList.remove("error");
+    if (!ok){ void f.offsetWidth; f.classList.add("error"); }  // restart shake
+    return ok;
+  }
+  document.querySelectorAll(".field input").forEach(inp =>
+    inp.addEventListener("input", () => inp.closest(".field").classList.remove("error"))
+  );
+
+  /* ---- Fake auth: loading → success → revert ---- */
+  function fakeAuth(btn, doneMs = 1200, holdMs = 2600){
+    btn.classList.add("loading");
+    setTimeout(() => { btn.classList.remove("loading"); btn.classList.add("success"); }, doneMs);
+    setTimeout(() => btn.classList.remove("success"), doneMs + holdMs);
+  }
+
+  /* ---- Sign In submit ---- */
+  document.getElementById("signinForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const email = document.getElementById("si-email");
+    const pass  = document.getElementById("si-pass");
+    const checks = [
+      [email, emailOk(email.value)],
+      [pass,  pass.value.length >= 6],
+    ];
+    let allOk = true, firstBad = null;
+    checks.forEach(([inp, ok]) => {
+      if (!setFieldState(inp, ok)){ allOk = false; if (!firstBad) firstBad = inp; }
+    });
+    if (!allOk){ firstBad.focus(); return; }
+    fakeAuth(e.target.querySelector(".btn"));
+  });
+
+  /* ---- Sign Up submit ---- */
+  document.getElementById("signupForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const name   = document.getElementById("su-name");
+    const email  = document.getElementById("su-email");
+    const pass2  = document.getElementById("su-pass2");
+    const terms  = document.getElementById("su-terms");
+    const checks = [
+      [name,  name.value.trim().length >= 2],
+      [email, emailOk(email.value)],
+      [suPass, suPass.value.length >= 8],
+      [pass2, pass2.value === suPass.value && pass2.value !== ""],
+      [terms, terms.checked],
+    ];
+    let allOk = true, firstBad = null;
+    checks.forEach(([inp, ok]) => {
+      if (!setFieldState(inp, ok)){ allOk = false; if (!firstBad) firstBad = inp; }
+    });
+    if (!allOk){ firstBad.focus(); return; }
+    fakeAuth(e.target.querySelector(".btn"));
+  });
+</script>
+</body>
+</html>
