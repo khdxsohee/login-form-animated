@@ -1,6 +1,6 @@
 # 🔐 Login Form Animated
 
-A modern **Sign In / Sign Up** interface with a sliding panel animation — built with pure **HTML, CSS & JavaScript**. Flat, minimal and gradient-free design with smooth micro-interactions. Zero dependencies, one file.
+A modern **Sign In / Sign Up** interface with a sliding panel animation, built with pure **HTML, CSS & JavaScript**. Flat, minimal and gradient-free design with smooth micro-interactions. Zero dependencies, one file.
 
 <p align="center">
   <img width="1366" height="636" alt="image" src="https://github.com/user-attachments/assets/070a0267-85fc-45eb-a162-bb4051ea1b6c" />
@@ -20,10 +20,10 @@ A modern **Sign In / Sign Up** interface with a sliding panel animation — buil
 - 💪 Live **password strength meter** (weak / good / strong)
 - ✅ Inline validation with **error shake animation**
 - ⏳ Button loading spinner → animated **success state**
-- 🎨 Flat, gradient-free design — warm paper palette with a pine-green accent
+- 🎨 Flat, gradient-free design, warm paper palette with a pine-green accent
 - 🖱️ Button ripple + hover micro-interactions
 - ♿ Accessible: keyboard navigable, `inert` on hidden forms, `prefers-reduced-motion` support
-- 🚫 Zero dependencies — pure vanilla JS
+- 🚫 Zero dependencies, pure vanilla JS
 
 ## 🛠️ Tech Stack
 
@@ -37,7 +37,7 @@ A modern **Sign In / Sign Up** interface with a sliding panel animation — buil
 ## 📦 Getting Started
 
 ### Prerequisites
-Just a browser — no installation needed.
+Just a browser, no installation needed.
 
 ### Installation
 
@@ -60,7 +60,7 @@ open index.html   # or just double-click the file
 
 Authentication is currently simulated (`fakeAuth()`). To make it functional, replace it with your own logic:
 
-**Option 1 — REST API:**
+**Option 1, REST API:**
 ```js
 async function fakeAuth(btn) {
   const res = await fetch("/api/login", {
@@ -72,12 +72,12 @@ async function fakeAuth(btn) {
 }
 ```
 
-**Option 2 — Firebase:**
+**Option 2, Firebase:**
 ```js
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth";
 ```
 
-**Option 3 — Supabase:**
+**Option 3, Supabase:**
 ```js
 const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 ```
